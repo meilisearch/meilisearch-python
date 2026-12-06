@@ -41,6 +41,24 @@ def test_get_tasks_with_index_uid(empty_index):
     assert len(tasks.results) == 1
 
 
+def test_get_tasks_with_index_uid_string(empty_index):
+    """Tests getting the tasks list when indexUids is given as a string."""
+    index = empty_index()
+    tasks = index.get_tasks({"limit": 1, "indexUids": common.INDEX_UID})
+    assert isinstance(tasks, TaskResults)
+    assert len(tasks.results) == 1
+
+
+def test_get_tasks_reuses_parameters(empty_index):
+    """Tests that the same parameters dict can be passed again, e.g. when paginating."""
+    index = empty_index()
+    parameters = {"limit": 1, "types": ["indexCreation"]}
+    first = index.get_tasks(parameters)
+    second = index.get_tasks(parameters)
+    assert parameters == {"limit": 1, "types": ["indexCreation"]}
+    assert first.results[0].uid == second.results[0].uid
+
+
 def test_get_tasks_empty_parameters(empty_index):
     """Tests getting the global tasks list after populating an index."""
     index = empty_index()
