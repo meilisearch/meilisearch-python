@@ -36,7 +36,8 @@ def iso_to_date_time(iso_date: datetime | str | None) -> datetime | None:
     except ValueError:
         split = iso_date.split(".")
         if len(split) < 2:
-            raise
+            # Meilisearch leaves out the fraction when it is zero, e.g. "2050-11-13T00:00:00Z"
+            return datetime.strptime(iso_date, "%Y-%m-%dT%H:%M:%SZ")
         reduce = len(split[1]) - 6
         reduced = f"{split[0]}.{split[1][:-reduce]}Z"
         return datetime.strptime(reduced, "%Y-%m-%dT%H:%M:%S.%fZ")
