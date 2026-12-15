@@ -24,12 +24,6 @@ def test_update_and_get_network_settings(client):
 
     assert response["self"] == options["self"]
     assert response["remotes"][instance_name]["url"] == options["remotes"][instance_name]["url"]
-    assert (
-        response["remotes"][instance_name]["searchApiKey"]
-        == options["remotes"][instance_name]["searchApiKey"]
-    )
-    assert (
-        response["remotes"][instance_name]["writeApiKey"]
-        == options["remotes"][instance_name]["writeApiKey"]
-    )
+    assert response["remotes"][instance_name]["searchApiKey"] == "seXXXX..."
+    assert response["remotes"][instance_name]["writeApiKey"] == "wrXXXX..."
     reset_network_config(client)
