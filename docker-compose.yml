@@ -17,7 +17,7 @@ services:
       - package_venv:/home/package/.venv
 
   meilisearch:
-    image: getmeili/meilisearch-enterprise:v1.55
+    image: getmeili/meilisearch-enterprise:v1.60
     ports:
       - "7700:7700"
     environment:
