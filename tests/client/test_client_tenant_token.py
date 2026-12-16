@@ -83,6 +83,35 @@ def test_generate_tenant_token_with_expires_at(client, get_private_key, empty_in
     assert response["query"] == ""
 
 
+def test_generate_tenant_token_with_naive_expires_at_is_utc(get_private_key):
+    """A naive expires_at is treated as UTC, like the same aware UTC datetime."""
+    client = meilisearch.Client(BASE_URL, get_private_key.key)
+    aware = datetime.datetime.now(tz=datetime.timezone.utc) + datetime.timedelta(days=1)
+    naive = aware.replace(tzinfo=None)
+
+    naive_token = client.generate_tenant_token(
+        api_key_uid=get_private_key.uid, search_rules=["*"], expires_at=naive
+    )
+    aware_token = client.generate_tenant_token(
+        api_key_uid=get_private_key.uid, search_rules=["*"], expires_at=aware
+    )
+
+    assert naive_token == aware_token
+
+
+def test_generate_tenant_token_with_naive_expires_at_in_the_past(get_private_key):
+    """A naive expires_at in the past raises a ValueError, not a TypeError."""
+    client = meilisearch.Client(BASE_URL, get_private_key.key)
+    yesterday = datetime.datetime.now(tz=datetime.timezone.utc).replace(
+        tzinfo=None
+    ) - datetime.timedelta(days=1)
+
+    with pytest.raises(ValueError, match="in the future"):
+        client.generate_tenant_token(
+            api_key_uid=get_private_key.uid, search_rules=["*"], expires_at=yesterday
+        )
+
+
 def test_generate_tenant_token_with_empty_search_rules_in_list(get_private_key):
     """Tests create a tenant token without search rules."""
     client = meilisearch.Client(BASE_URL, get_private_key.key)
