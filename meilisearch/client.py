@@ -304,10 +304,6 @@ class Client:
     ) -> dict[str, Any]:
         """Render a template against an input document.
 
-        This is an experimental route. Enable the ``renderRoute`` feature on your
-        Meilisearch instance before calling it, for example
-        ``client.update_experimental_features({"renderRoute": True})``.
-
         https://www.meilisearch.com/docs/reference/api/template
 
         Parameters
@@ -337,7 +333,7 @@ class Client:
         return self.http.post(self.config.paths.render_template, body=body)
 
     def update_documents_by_function(
-        self, index_uid: str, queries: dict[str, list[dict[str, Any]]]
+        self, index_uid: str, queries: Mapping[str, Any]
     ) -> dict[str, Any]:
         """Update Documents by function
         Parameters
@@ -345,7 +341,9 @@ class Client:
         index_uid:
             The index_uid where you want to update documents of.
         queries:
-            List of dictionaries containing functions with or without filters that you want to use to update documents.
+            Dictionary with the ``function`` to run on each document (Rhai code), and optionally a ``filter``
+            string to select the documents and a ``context`` dictionary passed to the function,
+            for example {"function": "doc.title = doc.title.to_upper()", "filter": "id > 3"}.
 
         Returns
         -------
@@ -1109,7 +1107,7 @@ class Client:
             accessible indexes for the signing API Key.
             In the specific case where you do not want to have any restrictions you can also use a list ["*"].
         expires_at (optional):
-            Date and time when the key will expire. Note that if an expires_at value is included it should be in UTC time.
+            Date and time when the key will expire. A naive datetime (without timezone) is treated as UTC.
         api_key (optional):
             The API key parent of the token. If you leave it empty the client API Key will be used.
 
@@ -1129,6 +1127,8 @@ class Client:
             raise ValueError("An uid is required and must comply to the uuid4 format.")
         if not search_rules or search_rules == [""]:
             raise ValueError("The search_rules field is mandatory and should be defined.")
+        if expires_at is not None and expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=datetime.timezone.utc)
         if expires_at and expires_at < datetime.datetime.now(tz=datetime.timezone.utc):
             raise ValueError("The date expires_at should be in the future.")
 

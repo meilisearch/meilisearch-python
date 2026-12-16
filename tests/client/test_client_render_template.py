@@ -1,7 +1,5 @@
 from unittest.mock import patch
 
-import pytest
-
 
 def test_render_template_calls_route(client):
     """The SDK posts template and input to the render-template route."""
@@ -31,7 +29,6 @@ def test_render_template_omits_input_when_none(client):
     mock_post.assert_called_once_with("render-template", body={"template": template})
 
 
-@pytest.mark.usefixtures("enable_render_route")
 def test_render_template_inline(client):
     """Renders an inline template with an inline document."""
     response = client.render_template(
@@ -44,7 +41,6 @@ def test_render_template_inline(client):
     assert "42" in response["rendered"]
 
 
-@pytest.mark.usefixtures("enable_render_route")
 def test_render_template_without_input(client):
     """Omitting the input returns the unrendered template and a null result."""
     response = client.render_template(
