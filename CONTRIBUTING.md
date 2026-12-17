@@ -133,6 +133,31 @@ Meilisearch tools follow the [Semantic Versioning Convention](https://semver.org
 This project integrates a tool to create automated changelogs.<br>
 _[Read more about this](https://github.com/meilisearch/integration-guides/blob/main/resources/release-drafter.md)._
 
+### Trusted Publishing setup (for the internal team only)
+
+Before the next release, a project owner must configure
+[PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
+for the existing `meilisearch` package:
+
+- Repository owner: `meilisearch`
+- Repository name: `meilisearch-python`
+- Workflow filename: `pypi-publish.yml`
+- Environment name: `pypi`
+
+Create the matching `pypi` environment in this GitHub repository and configure its
+release-tag restrictions and required reviewers as appropriate. The publisher
+settings must match the workflow exactly; an unconfigured or mismatched publisher
+will fail to authenticate.
+
+The tag-triggered workflow checks the release version and builds the distributions
+in a job without OIDC permission. A separate job downloads those artifacts and
+publishes them through the `pypi` environment using a short-lived token. It does
+not check out or build the package, and it only runs in the upstream repository.
+
+After confirming a successful trusted-publishing release, revoke the old PyPI API
+token and remove the `PYPI_API_TOKEN` repository secret. Do not retain a token
+fallback in the workflow.
+
 ### How to Publish the Release <!-- omit in toc -->
 
 ⚠️ Before doing anything, make sure you got through the guide about [Releasing an Integration](https://github.com/meilisearch/integration-guides/blob/main/resources/integration-release.md).
