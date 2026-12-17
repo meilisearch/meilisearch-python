@@ -1,7 +1,12 @@
+import re
 from datetime import datetime
 from functools import lru_cache
 
 import pydantic
+
+_ISO_DATE_TIME_RE = re.compile(
+    r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})?$"
+)
 
 
 @lru_cache(maxsize=1)
@@ -31,13 +36,14 @@ def iso_to_date_time(iso_date: datetime | str | None) -> datetime | None:
     if isinstance(iso_date, datetime):
         return iso_date
 
-    try:
-        return datetime.strptime(iso_date, "%Y-%m-%dT%H:%M:%S.%fZ")
-    except ValueError:
-        split = iso_date.split(".")
-        if len(split) < 2:
-            # Meilisearch leaves out the fraction when it is zero, e.g. "2050-11-13T00:00:00Z"
-            return datetime.strptime(iso_date, "%Y-%m-%dT%H:%M:%SZ")
-        reduce = len(split[1]) - 6
-        reduced = f"{split[0]}.{split[1][:-reduce]}Z"
-        return datetime.strptime(reduced, "%Y-%m-%dT%H:%M:%S.%fZ")
+    match = _ISO_DATE_TIME_RE.match(iso_date)
+    if match is None:
+        raise ValueError(f"Invalid iso date format: {iso_date!r}")
+
+    base, fraction, _offset = match.groups()
+    # Meilisearch leaves out the fraction when it is zero, e.g. "2050-11-13T00:00:00Z",
+    # and may send more than 6 fractional digits, which fromisoformat cannot parse.
+    # Truncate the fraction to microseconds and drop the timezone designator so the
+    # result stays a naive datetime, as before.
+    normalized = f"{base}.{fraction[:6]}" if fraction else base
+    return datetime.fromisoformat(normalized)
