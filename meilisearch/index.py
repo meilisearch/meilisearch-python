@@ -467,7 +467,7 @@ class Index:
         if parameters is None:
             parameters = {}
         elif "fields" in parameters and isinstance(parameters["fields"], (list, tuple)):
-            parameters["fields"] = ",".join(parameters["fields"])
+            parameters = {**parameters, "fields": ",".join(parameters["fields"])}
 
         document = self.http.get(
             f"{self.config.paths.index}/{self.uid}/{self.config.paths.document}/{document_id}?{parse.urlencode(parameters)}"
