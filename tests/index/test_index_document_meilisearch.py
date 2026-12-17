@@ -223,6 +223,17 @@ def test_get_document_with_fields(index_with_documents):
     assert response.title == "The Highwaymen"
 
 
+@pytest.mark.parametrize("fields", [["id"], ("id",)])
+def test_get_document_preserves_fields(index_with_documents, fields):
+    index = index_with_documents()
+    parameters = {"fields": fields}
+
+    document = index.get_document("500682", parameters)
+
+    assert not hasattr(document, "title")
+    assert parameters == {"fields": fields}
+
+
 def test_get_document_inexistent(empty_index):
     """Tests getting one inexistent document from a populated index."""
     with pytest.raises(MeilisearchApiError):
