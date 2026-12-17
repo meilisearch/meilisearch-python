@@ -246,10 +246,12 @@ class Index:
         MeilisearchApiError
             An error containing details about why Meilisearch can't process your request. Meilisearch error codes are described here: https://www.meilisearch.com/docs/reference/errors/error_codes#meilisearch-errors
         """
-        if parameters is not None:
-            parameters.setdefault("indexUids", []).append(self.uid)
-        else:
-            parameters = {"indexUids": [self.uid]}
+        # Work on a copy: the caller may reuse the same dict, e.g. to paginate.
+        parameters = dict(parameters or {})
+        index_uids = parameters.get("indexUids", [])
+        if isinstance(index_uids, str):
+            index_uids = [index_uids]
+        parameters["indexUids"] = [*index_uids, self.uid]
 
         return self.task_handler.get_tasks(parameters=parameters)
 
