@@ -519,6 +519,28 @@ def test_add_documents_csv_with_delimiter(empty_index, songs_csv_custom_separato
     assert documents[4].artist == "Elton John"
 
 
+@pytest.mark.parametrize(
+    ("method", "payload"),
+    [
+        ("update_documents_csv", "id,city\n001,القاهرة\n"),
+        ("update_documents_json", '[{"id":"001","city":"القاهرة"}]'),
+        ("update_documents_ndjson", '{"id":"001","city":"القاهرة"}\n'),
+    ],
+)
+def test_update_documents_from_text(empty_index, method, payload):
+    index = empty_index()
+    initial = index.add_documents([{"id": "001", "city": "Dubai", "note": "keep"}])
+    index.wait_for_task(initial.task_uid)
+
+    task = getattr(index, method)(payload)
+    result = index.wait_for_task(task.task_uid)
+    assert result.status == "succeeded"
+    assert result.details["receivedDocuments"] == 1
+    document = index.get_document("001")
+    assert document.city == "القاهرة"
+    assert document.note == "keep"
+
+
 def test_update_documents_csv(index_with_documents, songs_csv):
     """Tests updating a single document with csv string."""
     index = index_with_documents()

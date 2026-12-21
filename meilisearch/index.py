@@ -864,7 +864,7 @@ class Index:
 
     def update_documents_ndjson(
         self,
-        str_documents: str,
+        str_documents: str | bytes,
         primary_key: str | None = None,
         *,
         skip_creation: bool | None = None,
@@ -875,7 +875,7 @@ class Index:
         Parameters
         ----------
         str_documents:
-            String of document from a NDJSON file.
+            NDJSON documents as text or UTF-8 bytes.
         primary_key (optional):
             The primary-key used in index. Ignored if already set up
         skip_creation (optional):
@@ -905,7 +905,7 @@ class Index:
 
     def update_documents_json(
         self,
-        str_documents: str,
+        str_documents: str | bytes,
         primary_key: str | None = None,
         *,
         serializer: type[JSONEncoder] | None = None,
@@ -917,7 +917,7 @@ class Index:
         Parameters
         ----------
         str_documents:
-            String of document from a JSON file.
+            JSON documents as text or UTF-8 bytes.
         primary_key (optional):
             The primary-key used in index. Ignored if already set up
         serializer (optional):
@@ -951,7 +951,7 @@ class Index:
 
     def update_documents_csv(
         self,
-        str_documents: str,
+        str_documents: str | bytes,
         primary_key: str | None = None,
         csv_delimiter: str | None = None,
         *,
@@ -963,7 +963,7 @@ class Index:
         Parameters
         ----------
         str_documents:
-            String of document from a CSV file.
+            CSV documents as text or UTF-8 bytes.
         primary_key (optional):
             The primary-key used in index. Ignored if already set up.
         csv_delimiter:
@@ -996,7 +996,7 @@ class Index:
 
     def update_documents_raw(
         self,
-        str_documents: str,
+        str_documents: str | bytes,
         primary_key: str | None = None,
         content_type: str | None = None,
         csv_delimiter: str | None = None,
@@ -1010,7 +1010,7 @@ class Index:
         Parameters
         ----------
         str_documents:
-            String of document.
+            Documents as text or UTF-8 bytes.
         primary_key (optional):
             The primary-key used in index. Ignored if already set up.
         type:
@@ -1044,6 +1044,10 @@ class Index:
             skip_creation=skip_creation,
             metadata=metadata,
         )
+        # File contents are already serialized. Passing text to the HTTP client
+        # would wrap it in a JSON string, including the CSV and NDJSON delimiters.
+        if isinstance(str_documents, str):
+            str_documents = str_documents.encode("utf-8")
         response = self.http.put(url, str_documents, content_type, serializer=serializer)
         return TaskInfo(**response)
 
