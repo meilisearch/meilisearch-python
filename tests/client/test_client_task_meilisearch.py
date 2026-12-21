@@ -42,6 +42,21 @@ def test_get_tasks_with_all_plural_parameters(client, empty_index):
     assert len(tasks.results) >= 1
 
 
+@pytest.mark.parametrize("collection_type", [list, tuple])
+def test_get_tasks_with_integer_uids(client, empty_index, collection_type):
+    index = empty_index()
+    first = index.add_documents([{"id": 1}])
+    second = index.add_documents([{"id": 2}])
+    client.wait_for_task(second.task_uid)
+    uids = [first.task_uid, second.task_uid]
+    parameters = {"uids": collection_type(uids)}
+
+    tasks = client.get_tasks(parameters)
+
+    assert {task.uid for task in tasks.results} == set(uids)
+    assert parameters == {"uids": collection_type(uids)}
+
+
 def test_get_tasks_with_date_parameters(client, empty_index):
     """Tests getting the global tasks list after populating an index."""
     empty_index()
@@ -124,6 +139,24 @@ def test_cancel_every_task(client):
     assert "statuses=enqueued%2Cprocessing" in tasks.results[0].details["originalFilter"]
 
 
+@pytest.mark.parametrize("collection_type", [list, tuple])
+@pytest.mark.parametrize("method_name", ["cancel_tasks", "delete_tasks"])
+def test_modify_tasks_with_integer_uids(client, empty_index, collection_type, method_name):
+    index = empty_index()
+    first = index.add_documents([{"id": 1}])
+    second = index.add_documents([{"id": 2}])
+    client.wait_for_task(second.task_uid)
+    uids = [first.task_uid, second.task_uid]
+    parameters = {"uids": collection_type(uids)}
+
+    response = getattr(client, method_name)(parameters)
+    task = client.wait_for_task(response.task_uid, raise_on_failure=True)
+
+    assert f"uids={uids[0]}%2C{uids[1]}" in task.details["originalFilter"]
+
+    assert parameters == {"uids": collection_type(uids)}
+
+
 def test_delete_tasks_by_uid(client, empty_index, small_movies):
     """Tests getting a task of an inexistent operation."""
     index = empty_index()
@@ -170,6 +203,20 @@ def test_get_batches_default(client):
     """Tests getting the batches."""
     batches = client.get_batches()
     assert len(batches.results) >= 1
+
+
+@pytest.mark.parametrize("collection_type", [list, tuple])
+def test_get_batches_with_integer_uids(client, empty_index, collection_type):
+    index = empty_index()
+    added = index.add_documents([{"id": 1}])
+    client.wait_for_task(added.task_uid)
+    uid = client.get_batches({"limit": 1}).results[0].uid
+    parameters = {"batchUids": collection_type([uid])}
+
+    batches = client.get_batches(parameters)
+
+    assert [batch.uid for batch in batches.results] == [uid]
+    assert parameters == {"batchUids": collection_type([uid])}
 
 
 @pytest.mark.usefixtures("create_tasks")
