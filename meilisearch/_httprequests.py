@@ -45,23 +45,25 @@ class HttpRequests:
         *,
         serializer: type[json.JSONEncoder] | None = None,
     ) -> Any:
+        headers = self.headers.copy()
         if content_type:
-            self.headers["Content-Type"] = content_type
+            headers["Content-Type"] = content_type
         else:
-            self.headers.pop("Content-Type", None)
+            headers.pop("Content-Type", None)
+        self.headers = headers.copy()
         try:
             request_path = self.config.url + "/" + path
             if http_method.__name__ == "get":
                 request = http_method(
                     request_path,
                     timeout=self.config.timeout,
-                    headers=self.headers,
+                    headers=headers,
                 )
             elif isinstance(body, bytes):
                 request = http_method(
                     request_path,
                     timeout=self.config.timeout,
-                    headers=self.headers,
+                    headers=headers,
                     data=body,
                 )
             else:
@@ -75,7 +77,7 @@ class HttpRequests:
                 )
 
                 request = http_method(
-                    request_path, timeout=self.config.timeout, headers=self.headers, data=data
+                    request_path, timeout=self.config.timeout, headers=headers, data=data
                 )
             return self.__validate(request)
 
@@ -168,10 +170,12 @@ class HttpRequests:
 
         Returns the raw response object for streaming consumption.
         """
+        headers = self.headers.copy()
         if content_type:
-            self.headers["Content-Type"] = content_type
+            headers["Content-Type"] = content_type
         else:
-            self.headers.pop("Content-Type", None)
+            headers.pop("Content-Type", None)
+        self.headers = headers.copy()
         try:
             request_path = self.config.url + "/" + path
 
@@ -179,7 +183,7 @@ class HttpRequests:
                 response = requests.post(
                     request_path,
                     timeout=self.config.timeout,
-                    headers=self.headers,
+                    headers=headers,
                     data=body,
                     stream=True,
                 )
@@ -196,7 +200,7 @@ class HttpRequests:
                 response = requests.post(
                     request_path,
                     timeout=self.config.timeout,
-                    headers=self.headers,
+                    headers=headers,
                     data=data,
                     stream=True,
                 )
