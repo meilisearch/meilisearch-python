@@ -46,11 +46,10 @@ class TaskHandler:
         MeilisearchApiError
             An error containing details about why Meilisearch can't process your request. Meilisearch error codes are described here: https://www.meilisearch.com/docs/reference/errors/error_codes#meilisearch-errors
         """
-        if parameters is None:
-            parameters = {}
+        parameters = {} if parameters is None else dict(parameters)
         for param in parameters:
             if isinstance(parameters[param], (list, tuple)):
-                parameters[param] = ",".join(parameters[param])
+                parameters[param] = ",".join(str(value) for value in parameters[param])
         batches = self.http.get(f"{self.config.paths.batch}?{parse.urlencode(parameters)}")
         return BatchResults(**batches)
 
@@ -94,11 +93,10 @@ class TaskHandler:
         MeilisearchApiError
             An error containing details about why Meilisearch can't process your request. Meilisearch error codes are described here: https://www.meilisearch.com/docs/reference/errors/error_codes#meilisearch-errors
         """
-        if parameters is None:
-            parameters = {}
+        parameters = {} if parameters is None else dict(parameters)
         for param in parameters:
             if isinstance(parameters[param], (list, tuple)):
-                parameters[param] = ",".join(parameters[param])
+                parameters[param] = ",".join(str(value) for value in parameters[param])
         tasks = self.http.get(f"{self.config.paths.task}?{parse.urlencode(parameters)}")
         return TaskResults(**tasks)
 
@@ -146,9 +144,10 @@ class TaskHandler:
         MeilisearchApiError
             An error containing details about why Meilisearch can't process your request. Meilisearch error codes are described here: https://www.meilisearch.com/docs/reference/errors/error_codes#meilisearch-errors
         """
+        parameters = dict(parameters)
         for param in parameters:
             if isinstance(parameters[param], (list, tuple)):
-                parameters[param] = ",".join(parameters[param])
+                parameters[param] = ",".join(str(value) for value in parameters[param])
         if metadata is not None:
             parameters["customMetadata"] = metadata
         response = self.http.post(f"{self.config.paths.task}/cancel?{parse.urlencode(parameters)}")
@@ -176,9 +175,10 @@ class TaskHandler:
         MeilisearchApiError
             An error containing details about why Meilisearch can't process your request. Meilisearch error codes are described here: https://www.meilisearch.com/docs/reference/errors/error_codes#meilisearch-errors
         """
+        parameters = dict(parameters)
         for param in parameters:
             if isinstance(parameters[param], (list, tuple)):
-                parameters[param] = ",".join(parameters[param])
+                parameters[param] = ",".join(str(value) for value in parameters[param])
         if metadata is not None:
             parameters["customMetadata"] = metadata
         response = self.http.delete(f"{self.config.paths.task}?{parse.urlencode(parameters)}")
