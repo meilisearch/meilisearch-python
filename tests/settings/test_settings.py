@@ -67,6 +67,19 @@ def test_update_settings(new_settings, empty_index):
     assert isinstance(response["embedders"]["open_ai"], OpenAiEmbedder)
 
 
+def test_update_settings_remove_embedder(empty_index):
+    """Tests removing one embedder by setting it to None."""
+    index = empty_index()
+    embedder = {"source": "userProvided", "dimensions": 3}
+    response = index.update_settings({"embedders": {"first": embedder, "second": embedder}})
+    index.wait_for_task(response.task_uid, raise_on_failure=True)
+
+    response = index.update_settings({"embedders": {"first": None}})
+    index.wait_for_task(response.task_uid, raise_on_failure=True)
+
+    assert list(index.get_settings()["embedders"]) == ["second"]
+
+
 def test_reset_settings(new_settings, empty_index):
     """Tests resetting all the settings to their default value."""
     index = empty_index()
