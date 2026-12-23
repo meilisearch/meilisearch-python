@@ -182,6 +182,16 @@ def test_get_batches_with_parameters(client):
     assert rev_batches.results[0].uid == batches.results[-1].uid
 
 
+def test_get_batches_without_results(client):
+    """Tests getting batches when none match the parameters."""
+    batches = client.get_batches({"indexUids": "no_such_index"})
+
+    assert batches.results == []
+    assert batches.total == 0
+    assert batches.from_ is None
+    assert batches.next_ is None
+
+
 def test_get_batch(client):
     """Tests getting the details of a batch."""
     batches = client.get_batches({"limit": 1})

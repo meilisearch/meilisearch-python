@@ -146,6 +146,7 @@ class BatchResults(CamelBase):
     results: list[Batch]
     total: int
     limit: int
-    from_: int
+    # None means there are no results
+    from_: int | None
     # None means last page
     next_: int | None
