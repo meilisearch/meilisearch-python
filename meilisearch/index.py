@@ -1305,7 +1305,8 @@ class Index:
         """
         if body.get("embedders"):
             for _, v in body["embedders"].items():
-                if "documentTemplateMaxBytes" in v and v["documentTemplateMaxBytes"] is None:
+                # An embedder set to None is removed from the settings
+                if v and "documentTemplateMaxBytes" in v and v["documentTemplateMaxBytes"] is None:
                     del v["documentTemplateMaxBytes"]
 
         url = f"{self.config.paths.index}/{self.uid}/{self.config.paths.setting}"
