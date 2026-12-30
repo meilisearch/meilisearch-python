@@ -7,7 +7,9 @@ from warnings import catch_warnings
 
 import pytest
 
+from meilisearch.config import Config
 from meilisearch.errors import MeilisearchApiError
+from meilisearch.index import Index
 from meilisearch.models.document import Document
 from meilisearch.models.task import TaskInfo
 
@@ -74,6 +76,20 @@ def test_add_documents_in_batches(
         assert update.custom_metadata == "Test metadata"
 
     assert index.get_primary_key() == expected_primary_key
+
+
+@pytest.mark.parametrize("batch_size", [0, -1, True, 1.5])
+def test_add_documents_in_batches_rejects_invalid_batch_size(batch_size):
+    index = Index(Config("http://localhost:7700"), "test")
+    with pytest.raises(ValueError, match="batch_size must be a positive integer"):
+        index.add_documents_in_batches([{"id": 1, "title": "test"}], batch_size=batch_size)
+
+
+@pytest.mark.parametrize("batch_size", [0, -1, True, 1.5])
+def test_update_documents_in_batches_rejects_invalid_batch_size(batch_size):
+    index = Index(Config("http://localhost:7700"), "test")
+    with pytest.raises(ValueError, match="batch_size must be a positive integer"):
+        index.update_documents_in_batches([{"id": 1, "title": "test"}], batch_size=batch_size)
 
 
 def test_add_documents_custom_serializer(empty_index):

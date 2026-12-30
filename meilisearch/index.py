@@ -2709,6 +2709,9 @@ class Index:
     def _batch(
         documents: Sequence[Mapping[str, Any]], batch_size: int
     ) -> Generator[Sequence[Mapping[str, Any]], None, None]:
+        if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
+            raise ValueError("batch_size must be a positive integer")
+
         total_len = len(documents)
         for i in range(0, total_len, batch_size):
             yield documents[i : i + batch_size]
