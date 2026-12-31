@@ -1178,13 +1178,18 @@ class Index:
                 url,
                 [str(i) for i in ids],
             )
-        else:
+        elif filter:
             url = f"{self.config.paths.index}/{self.uid}/{self.config.paths.document}/delete"
             if metadata is not None:
                 url += f"?{parse.urlencode({'customMetadata': metadata})}"
             response = self.http.post(
                 url,
                 body={"filter": filter},
+            )
+        else:
+            raise ValueError(
+                "delete_documents requires a non-empty ids list or a filter; "
+                "use delete_all_documents() to delete every document"
             )
         return TaskInfo(**response)
 
