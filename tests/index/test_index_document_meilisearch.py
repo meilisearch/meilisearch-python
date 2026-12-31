@@ -2,12 +2,15 @@ import json
 from datetime import datetime
 from json import JSONEncoder
 from math import ceil
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 from warnings import catch_warnings
 
 import pytest
 
+from meilisearch.config import Config
 from meilisearch.errors import MeilisearchApiError
+from meilisearch.index import Index
 from meilisearch.models.document import Document
 from meilisearch.models.task import TaskInfo
 
@@ -489,6 +492,40 @@ def test_delete_documents(index_with_documents):
     genres = [x.__dict__.get("genre") for x in response.results]
     assert "action" not in genres
     assert "cartoon" in genres
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{}, {"ids": []}, {"filter": ""}, {"filter": []}, {"ids": [], "filter": None}],
+)
+def test_delete_documents_without_selector_raises(kwargs):
+    """An empty ids list must not fall through to a filter delete with no filter."""
+    index = Index(Config("http://localhost:7700"), uid="movies")
+    index.http = Mock()
+
+    with pytest.raises(ValueError, match="non-empty ids list or a filter"):
+        index.delete_documents(**kwargs)
+
+    index.http.post.assert_not_called()
+
+
+def test_delete_documents_empty_ids_with_filter_uses_filter():
+    index = Index(Config("http://localhost:7700"), uid="movies")
+    index.http = Mock()
+    index.http.post.return_value = {
+        "taskUid": 1,
+        "indexUid": "movies",
+        "status": "enqueued",
+        "type": "documentDeletion",
+        "enqueuedAt": "2026-01-01T00:00:00Z",
+    }
+
+    response = index.delete_documents(ids=[], filter="genre=action")
+
+    assert isinstance(response, TaskInfo)
+    index.http.post.assert_called_once_with(
+        "indexes/movies/documents/delete", body={"filter": "genre=action"}
+    )
 
 
 def test_delete_all_documents(index_with_documents):
